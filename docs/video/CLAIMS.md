@@ -47,7 +47,6 @@ No live Telegram run was done (needs a test user session and a bot token).
 |---|---|
 | "15 tools" | there are 16 (#9). Recorded line cut. Optional pickup: "sixteen tools." |
 | "open source" | UFL is source-available, not OSI open source (`LICENSE` Section 6, README) |
-| "Elastic License 2.0" / "ELv2" | stale. `pyproject.toml`:11 on `main` still says `Elastic-2.0` but `LICENSE` and README are UFL. **Fix in a separate change** (config files are out of scope for this PR) |
 | "UFL v2.0" or any version number on screen | the license has already moved 2.0 to 2.1 to 2.2. The first render said v2.0 and was re-rendered |
 | "on PyPI" / `pip install graea` | no PyPI publish step anywhere. `release.yml` builds a container image to GHCR and a GitHub Release on `v*` tags (tags v0.1.0 to v0.1.6 exist; whether each run succeeded was not checked) |
 | "all tests pass" / any test count | 9 web tests could not run on the test machine (Chromium missing) |
