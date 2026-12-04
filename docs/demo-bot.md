@@ -6,8 +6,8 @@ Graea's scenarios (`graea/demo/scenarios/`) against something that is broken
 on purpose.
 
 You run it yourself. There is no shared or hosted instance: you create your
-own bot with BotFather and run it on your own machine, so the token stays with
-you and nothing goes through anyone else's servers. This matches the
+own bot with BotFather and run it on your own machine, keeping the token under
+your control. Telegram carries the bot's messages. This matches the
 Operational Scope of the Usufruct License (no third-party hosting).
 
 Graea is source-available: <https://github.com/estejosh/graea>.
@@ -78,6 +78,7 @@ restart the bot.
 
 - Private chats only; groups and channels are ignored.
 - Per-user rate limit: 30 messages per minute; over the limit the update is
-  silently dropped. The limiter's memory is pruned, so it stays bounded.
+  silently dropped. The limiter prunes inactive users when its table grows;
+  its size still depends on the number of recently active users.
 - Logs carry counts and command names only, never message text or user ids.
 - Do not put personal information in a test bot. Messages are not stored.
