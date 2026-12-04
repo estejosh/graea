@@ -9,7 +9,7 @@ All notable changes to Graea are recorded here. Format loosely follows
   `KeyboardInlineButton(text, type=InlineButtonType*)`; keyboards from real
   bots came back untyped and CI failed. `serialize.py` now reads both
   schemas; tests build buttons under whichever telethon is installed.
-- License: UFL-2.0, Operational Scope No-Third-Party-Hosting (tag UFL-H-1a).
+- License: Usufruct License (UFL), No-Third-Party-Hosting (UFL-H-1a).
 
 ## [0.1.5] — 2026-09-09
 
@@ -123,7 +123,7 @@ on Ubuntu with rootless podman:
 
 ## [0.1.1] — 2026-09-07
 
-- License changed from MIT to Elastic License 2.0 (source-available). No code changes.
+- License changed from MIT to a source-available license. No code changes.
 
 ## [0.1.0] — 2026-09-07
 
