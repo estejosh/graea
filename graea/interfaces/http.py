@@ -8,6 +8,8 @@ them from `GET /shots/{run_id}/{file}` using the file name in
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
+from importlib import resources
 from pathlib import Path
 import json
 from typing import Any, Callable, Optional
@@ -30,21 +32,30 @@ _get_settings: Callable[[], Settings] = get_settings
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
     settings = _get_settings()
-    settings.ensure_dirs()
-    session = _session_factory(settings)
-    await session.start()
-    app.state.session = session
     app.state.settings = settings
+    app.state.session = None
+    session = None
+    try:
+        settings.ensure_dirs()
+        session = _session_factory(settings)
+        await session.start()
+        app.state.session = session
+    except Exception:
+        if session is not None:
+            await session.stop()
     try:
         yield
     finally:
-        await session.stop()
+        if app.state.session is not None:
+            await app.state.session.stop()
 
 
 app = FastAPI(title="graea", description="HTTP interface over TestSession", lifespan=_lifespan)
 
 
 def _session(request: Request) -> TestSession:
+    if request.app.state.session is None:
+        raise HTTPException(status_code=503, detail="Graea session is unavailable")
     return request.app.state.session
 
 
@@ -144,6 +155,34 @@ class SqlRequest(BaseModel):
 # --------------------------------------------------------------------------
 # Routes
 # --------------------------------------------------------------------------
+
+
+@app.get("/.well-known/ferryman-app.json", include_in_schema=False)
+async def ferryman_manifest() -> JSONResponse:
+    manifest = resources.files("graea").joinpath("ferryman-app.json")
+    if not manifest.is_file():
+        manifest = Path(__file__).resolve().parents[2] / "ferryman-app.json"
+    return JSONResponse(json.loads(manifest.read_text(encoding="utf-8")))
+
+
+@app.get("/ferryman/status", include_in_schema=False)
+async def ferryman_status(request: Request) -> dict:
+    session = request.app.state.session
+    if session is None:
+        return {"state": "down", "summary": "Graea could not start its Telegram session.", "needs_you": 1}
+    try:
+        connected = await asyncio.wait_for(session.transport.is_connected(), timeout=0.5)
+    except Exception:
+        connected = False
+    if not connected:
+        return {"state": "down", "summary": "Graea is disconnected from Telegram.", "needs_you": 1}
+    try:
+        web_logged_in = await asyncio.wait_for(session.web.is_logged_in(), timeout=0.5)
+    except Exception:
+        web_logged_in = False
+    if not web_logged_in:
+        return {"state": "warn", "summary": "Graea is connected, but its web view is unavailable.", "needs_you": 1}
+    return {"state": "ok", "summary": "Graea is connected and ready to test.", "needs_you": 0}
 
 
 @app.post("/run/start")

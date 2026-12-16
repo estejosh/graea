@@ -1,0 +1,15 @@
+{
+  "ferryman_app": 1,
+  "apps": [
+    {
+      "id": "graea-http",
+      "name": "Graea test API",
+      "project": "graea",
+      "description": "Open Graea's test API documentation.",
+      "url": "http://grouchly.tailbdd0ba.ts.net:8765/docs",
+      "status": "/ferryman/status",
+      "embed": false,
+      "walled": false
+    }
+  ]
+}

@@ -42,6 +42,9 @@ graea-mcp = "graea.interfaces.mcp_server:main"
 [tool.hatch.build.targets.wheel]
 packages = ["graea"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"ferryman-app.json" = "graea/ferryman-app.json"
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

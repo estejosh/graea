@@ -229,6 +229,55 @@ class TestCLI:
 
 
 class TestHTTP:
+    def test_ferryman_without_telegram(self, patched_interfaces, monkeypatch):
+        from fastapi.testclient import TestClient
+        from graea.interfaces import http as http_iface
+
+        class BrokenSession:
+            def __init__(self, settings):
+                pass
+
+            async def start(self):
+                raise RuntimeError("private error details")
+
+            async def stop(self):
+                pass
+
+        monkeypatch.setattr(http_iface, "_session_factory", BrokenSession)
+        with TestClient(http_iface.app) as client:
+            assert client.get("/docs").status_code == 200
+            manifest = client.get("/.well-known/ferryman-app.json")
+            assert manifest.json() == json.loads(
+                (http_iface.Path(__file__).resolve().parents[1] / "ferryman-app.json").read_text()
+            )
+            status = client.get("/ferryman/status")
+            assert status.json() == {
+                "state": "down", "summary": "Graea could not start its Telegram session.", "needs_you": 1
+            }
+            assert client.post("/run/start", json={}).status_code == 503
+
+    def test_ferryman_connected_and_disconnected(self, patched_interfaces, fake_session):
+        from fastapi.testclient import TestClient
+        from graea.interfaces.http import app
+
+        class Transport:
+            connected = True
+
+            async def is_connected(self):
+                return self.connected
+
+        transport = Transport()
+        fake_session.transport = transport
+        class Web:
+            async def is_logged_in(self):
+                return True
+
+        fake_session.web = Web()
+        with TestClient(app) as client:
+            assert client.get("/ferryman/status").json()["state"] == "ok"
+            transport.connected = False
+            assert client.get("/ferryman/status").json()["state"] == "down"
+
     def test_status(self, patched_interfaces):
         from fastapi.testclient import TestClient
         from graea.interfaces.http import app

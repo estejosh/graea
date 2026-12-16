@@ -50,7 +50,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
 
 WORKDIR /app
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md ferryman-app.json ./
 COPY graea ./graea
 
 # Install the package (+ demo extra: the buggy demo bot / python-telegram-bot)
