@@ -6,7 +6,7 @@
       "name": "Graea test API",
       "project": "graea",
       "description": "Open Graea's test API documentation.",
-      "url": "http://grouchly.tailbdd0ba.ts.net:8765/docs",
+      "url": "http://100.90.146.17:8765/docs",
       "status": "/ferryman/status",
       "embed": false,
       "walled": false
