@@ -55,8 +55,11 @@ class Settings(BaseSettings):
     vision_timeout_s: int = 120
     ocr: Literal["auto", "on", "off"] = "auto"
 
-    # HTTP interface
-    http_host: str = "127.0.0.1"
+    # HTTP interface. Binds all interfaces so the url published in
+    # ferryman-app.json answers from beastly (where the dashboard runs) over
+    # the tailnet; this also exposes the unauthenticated API on the LAN, so
+    # set GRAEA_HTTP_HOST=127.0.0.1 on an untrusted network.
+    http_host: str = "0.0.0.0"
     http_port: int = 8765
 
     # Update check (graea/version.py)

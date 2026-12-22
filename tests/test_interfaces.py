@@ -7,6 +7,9 @@ FakeSession with canned models and a real PNG screenshot written via Pillow.
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+from graea.config import Settings
 
 import pytest
 from mcp.server.fastmcp import Image as MCPImage
@@ -360,3 +363,11 @@ class TestHTTP:
         with TestClient(app) as client:
             resp = client.get("/shots/nope/nope.png")
             assert resp.status_code == 404
+
+
+def test_manifest_url_is_reachable_off_box():
+    """The dashboard runs on beastly, so a loopback url would never answer."""
+    manifest = json.loads((Path(__file__).resolve().parents[1] / "ferryman-app.json").read_text())
+    for app_entry in manifest["apps"]:
+        assert "127.0.0.1" not in app_entry["url"] and "localhost" not in app_entry["url"]
+    assert Settings().http_host == "0.0.0.0", "serve must bind off-box for that url to answer"
